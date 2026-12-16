@@ -70,7 +70,7 @@ header{position:fixed;inset:0 0 auto;z-index:50;background:rgba(6,6,6,.86);backd
 .hero-r video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero-r::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,6,6,.55),transparent 30%),linear-gradient(0deg,rgba(6,6,6,.7),transparent 35%)}
 .tag{position:absolute;z-index:2;background:rgba(0,0,0,.7);border:1px solid #333;padding:6px 9px}
-.tag.tl{top:86px;left:16px}.tag.br{bottom:18px;right:16px}
+.tag.tl{top:86px;left:16px}.tag.br{top:86px;right:16px}
 .tag i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e8432e;margin-right:7px;animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.2}}
 @media(max-width:900px){
@@ -81,6 +81,27 @@ header{position:fixed;inset:0 0 auto;z-index:50;background:rgba(6,6,6,.86);backd
   .tag{display:none}
 }
 
+/* FAQ dropdown + mobile FAQ bar */
+.nav li{position:relative}
+.ddm{position:absolute;top:calc(100% + 14px);left:-16px;min-width:250px;background:#0b0b0c;border:1px solid #26272a;padding:8px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(-6px);transition:.2s}
+.dd::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px}
+.dd:hover .ddm,.dd:focus-within .ddm{opacity:1;visibility:visible;transform:none}
+.ddm a{padding:11px 12px;font-size:11px!important;color:var(--soft)}.ddm a:hover{background:#17181b;color:#fff;text-decoration:none!important}
+.qbar{display:none}
+@media(max-width:900px){.qbar{display:flex;gap:8px;overflow-x:auto;padding:0 var(--pad) 10px;scrollbar-width:none;align-items:center}.qbar::-webkit-scrollbar{display:none}
+ .qbar span{font-size:10px;letter-spacing:.14em;color:var(--mute);flex:none}
+ .qbar a{flex:none;font-family:var(--mono);font-size:11px;border:1px solid #2c2d31;border-radius:99px;padding:8px 12px;color:var(--soft);white-space:nowrap}
+ .hero-l{padding-top:150px}}
+#faq details.flash{outline:1px solid #fff;outline-offset:6px;transition:outline-color 1.2s}
+/* hero work clips */
+.hero-reels{display:flex;gap:10px;margin-top:28px;align-items:stretch}
+.hrl{font-size:10px;letter-spacing:.14em;color:var(--mute);align-self:center;margin-right:6px;line-height:1.5}
+.hr{position:relative;width:clamp(64px,6vw,92px);aspect-ratio:9/14;overflow:hidden;border:1px solid #3a3b3e;background:#000;cursor:pointer;padding:0;transition:transform .3s,border-color .3s}
+.hr:hover{transform:translateY(-4px);border-color:#fff}
+.hr video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.hr.more{display:grid;place-items:center;text-align:center;font-size:10px;letter-spacing:.12em;color:var(--soft);background:#0c0c0d}
+section[id]{scroll-margin-top:72px}
+@media(min-width:901px){.hero-reels{position:absolute;left:calc(100% + 16px);bottom:18px;margin:0;z-index:3;background:rgba(0,0,0,.55);padding:10px;border:1px solid #2a2b2e;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}}
 /* marquee */
 .marquee{overflow:hidden;contain:paint;width:100%;max-width:100vw;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#eeeff1,#a9abb0);color:#000}
 .track{display:flex;width:max-content;animation:mq 30s linear infinite}
@@ -123,8 +144,8 @@ section{padding:clamp(80px,11vw,160px) 0;border-bottom:1px solid var(--line)}
 .types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .type{border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;background:var(--black);transition:background .3s}
 .type .im{aspect-ratio:4/5;overflow:hidden;position:relative}
-.type .im img{width:100%;height:100%;object-fit:cover;filter:grayscale(.35) contrast(1.05);transition:filter .4s,transform .8s}
-.type:hover .im img{filter:none;transform:scale(1.04)}
+.type .im img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.type:hover .im img{transform:scale(1.04)}
 .type .bd{padding:20px 18px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
 .type h3{font-family:var(--display);font-weight:400;font-size:clamp(28px,2.4vw,38px);text-transform:uppercase;line-height:.95}
 .type p{color:var(--mute);font-size:15px;flex:1}
@@ -266,7 +287,7 @@ html.intro-on body{overflow:hidden}
 <body>
 <div id="intro" aria-hidden="true">
   <div class="half t"></div><div class="half b"></div><div class="bar"></div>
-  <div class="c"><div class="tile"><img src="media/hero.jpg" alt=""></div>
+  <div class="c"><div class="tile"><img src="media/hero-sunset.jpg" alt=""></div>
   <div class="nm mono"><span>Davis</span><span>Decals</span><span>·</span><span>North</span><span>Texas</span></div></div>
   <div class="l mono">Cut to order</div><div class="n" id="inN">0</div>
 </div>
@@ -276,14 +297,15 @@ html.intro-on body{overflow:hidden}
   <div class="wrap nav">
     <a href="#top" class="logo" aria-label="Davis Decals home">DAVIS<span>DECALS · NORTH TEXAS</span></a>
     <ul>
-      <li><a href="#work">The work</a></li>
       <li><a href="#styles">Styles</a></li>
+      <li><a href="#work">The work</a></li>
       <li><a href="#studio">Design yours</a></li>
-      <li><a href="#faq">FAQ</a></li>
+      <li class="dd"><a href="#faq" aria-haspopup="true">FAQ <span aria-hidden="true">▾</span></a><div class="ddm" role="menu"><a href="#faq" data-q="0">Need a finished design?</a><a href="#faq" data-q="1">How long does it take?</a><a href="#faq" data-q="2">Do you install?</a><a href="#faq" data-q="3">What finishes?</a><a href="#faq" data-q="4">How much is it?</a><a href="#faq" data-q="5">Crew & fleet orders</a></div></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
     <a class="pill" href="#studio">Design yours</a>
   </div>
+  <nav class="qbar" aria-label="Quick answers"><span class="mono">FAQ</span><a href="#faq" data-q="0">Need a finished design?</a><a href="#faq" data-q="1">How long does it take?</a><a href="#faq" data-q="2">Do you install?</a><a href="#faq" data-q="3">What finishes?</a><a href="#faq" data-q="4">How much is it?</a><a href="#faq" data-q="5">Crew & fleet orders</a></nav>
 </header>
 
 <main id="top">
@@ -291,22 +313,29 @@ html.intro-on body{overflow:hidden}
     <div class="hero-l">
       <div class="hero-top mono"><span>North Texas truck decals</span><span>Cut to order · Built for the build</span></div>
       <h1 id="heroTitle"><span class="line">Davis</span><br><span class="line o">Decals</span></h1>
-      <p class="lede">Rear window banners, script, chrome and glitter vinyl for trucks that already turn heads. Tell us what it says. We'll draw it, cut it and send you the proof.</p>
+      <p class="lede">Decals that turn heads at every light. Custom script, chrome statement pieces and full company fleet sets, drawn for your build and cut to order.</p>
       <div class="hero-row">
         <div class="ctas">
           <a class="btn solid" href="#studio">Design yours <span class="arr">→</span></a>
           <a class="btn" href="#work">See the work</a>
         </div>
         <div class="stat-row">
-          <div class="stat"><b>N. TX</b><small>Home base</small></div>
+          <div class="stat"><b>NTX</b></div>
           <div class="stat"><b>1 of 1</b><small>Every design</small></div>
         </div>
       </div>
+      <div class="hero-reels" aria-label="Recent work">
+        <span class="mono hrl">Fresh off<br>the cutter</span>
+        <button class="hr" data-v="boujee" aria-label="Play Boujee clip"><video src="media/boujee.mp4" poster="media/boujee.jpg" muted loop playsinline autoplay preload="metadata"></video></button>
+        <button class="hr" data-v="high-roller" aria-label="Play High Roller clip"><video src="media/high-roller.mp4" poster="media/high-roller.jpg" muted loop playsinline autoplay preload="metadata"></video></button>
+        <button class="hr" data-v="yoggis-world" aria-label="Play Yoggi's World clip"><video src="media/yoggis-world.mp4" poster="media/yoggis-world.jpg" muted loop playsinline autoplay preload="metadata"></video></button>
+        <a class="hr more mono" href="#work">All<br>work →</a>
+      </div>
     </div>
     <div class="hero-r">
-      <video src="media/hero.mp4" poster="media/hero.jpg" autoplay muted loop playsinline preload="auto"></video>
+      <video src="media/hero-sunset.mp4" poster="media/hero-sunset.jpg" autoplay muted loop playsinline preload="auto"></video>
       <span class="tag tl mono"><i></i>On the truck</span>
-      <span class="tag br mono">F-150 · rear glass set</span>
+      <span class="tag br mono">F-150 · NTX sunset</span>
     </div>
   </section>
 
@@ -316,6 +345,15 @@ html.intro-on body{overflow:hidden}
       <span>Rep where you're from<i>✦</i>Rear window banners<i>✦</i>Chrome<i>✦</i>Gold<i>✦</i>Glitter<i>✦</i>Custom script<i>✦</i>North Texas<i>✦</i></span>
     </div>
   </div>
+
+  <!-- STYLES -->
+  <section id="styles">
+    <div class="wrap sec-head reveal">
+      <div><span class="kicker mono">Start from a style</span><h2>What we cut</h2></div>
+      <p>Pick where it goes and we'll set up the design for that spot. Prices are starting points; your proof shows the final price.</p>
+    </div>
+    <div class="wrap" style="padding:0"><div class="types" id="types"></div></div>
+  </section>
 
   <!-- WORK -->
   <section id="work">
@@ -341,15 +379,6 @@ html.intro-on body{overflow:hidden}
         <div class="step reveal"><span class="n">03</span><h3>Put it on</h3><p class="ph">Pick it up or have it installed in North Texas. (Davis to confirm.)</p></div>
       </div>
     </div>
-  </section>
-
-  <!-- STYLES -->
-  <section id="styles" style="padding-bottom:0">
-    <div class="wrap sec-head reveal">
-      <div><span class="kicker mono">Start from a style</span><h2>What we cut</h2></div>
-      <p>Pick where it goes and we'll set up the design for that spot. Prices are starting points; your proof shows the final price.</p>
-    </div>
-    <div class="wrap" style="padding:0"><div class="types" id="types"></div></div>
   </section>
 
   <!-- STUDIO -->
@@ -488,10 +517,10 @@ const REELS=[
 ];
 const TYPES=[
   {k:'rear',t:'Rear window banner',p:'Script, chrome or block lettering across the back glass.',img:'pre-chrome',from:45},
-  {k:'windshield',t:'Windshield banner',p:'One clean line across the top of the windshield.',img:'high-roller',from:35},
-  {k:'rear',t:'Statement piece',p:'Words plus a symbol, sized to fill the whole window.',img:'jesus-saves',from:85,acc:'cross',lay:'flank'},
-  {k:'side',t:'Side & door',p:'Names, crews and logos for the doors and side glass.',img:'boujee',from:30},
-  {k:'sticker',t:'Stickers',p:'Your design as stickers for toolboxes, coolers and helmets.',img:'exclusives',from:15}
+  {k:'windshield',t:'Windshield banner',p:'One clean line across the top of the windshield.',img:'style-windshield',from:35},
+  {k:'rear',t:'Statement piece',p:'Big words plus a symbol across the back glass, with matching body graphics.',img:'style-statement',from:85,acc:'cross',lay:'flank'},
+  {k:'side',t:'Side & door',p:'Company seals, crew names and fleet lettering for doors and sides.',img:'style-side',from:30},
+  {k:'sticker',t:'Stickers',p:'Your design as stickers for toolboxes, coolers and helmets.',img:'style-stickers',from:15}
 ];
 /* sample prices: Davis sets the real ones */
 const SIZES=[{k:'s',t:'Small',d:'up to 12"',p:25},{k:'m',t:'Medium',d:'up to 24"',p:45},{k:'l',t:'Large',d:'up to 36"',p:65},{k:'xl',t:'Full glass',d:'edge to edge',p:95}];
@@ -504,6 +533,8 @@ reels.innerHTML=REELS.map((r,i)=>`<div class="reel reveal" data-v="${r.v}"><vide
 const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(e.isIntersecting){v.preload='auto';v.play().catch(()=>{})}else v.pause()}),{threshold:.35});
 document.querySelectorAll('.reel').forEach(r=>{vio.observe(r);r.onclick=()=>{lbV.src=`media/${r.dataset.v}.mp4`;lb.classList.add('on');lbV.play().catch(()=>{})}});
 const closeLb=()=>{lb.classList.remove('on');lbV.pause();lbV.removeAttribute('src');lbV.load()};
+document.querySelectorAll('.hr[data-v]').forEach(h=>h.onclick=()=>{lbV.src=`media/${h.dataset.v}.mp4`;lb.classList.add('on');lbV.play().catch(()=>{})});
+document.querySelectorAll('[data-q]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const d=document.querySelectorAll('#faq details')[+a.dataset.q];if(!d)return;document.querySelectorAll('#faq details').forEach(x=>x.open=x===d);d.scrollIntoView({behavior:'smooth',block:'center'});d.classList.add('flash');setTimeout(()=>d.classList.remove('flash'),1600);a.blur()}));
 lbX.onclick=closeLb;lb.onclick=e=>{if(e.target===lb)closeLb()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLb()});
 
 /* ---------- styles ---------- */
@@ -602,7 +633,7 @@ fitHero();addEventListener('resize',fitHero);if(document.fonts)document.fonts.re
   gsap.registerPlugin(ScrollTrigger);
   const intro=document.getElementById('intro');
   const chs=document.querySelectorAll('#heroTitle .ch');
-  gsap.set(chs,{yPercent:115,rotate:8});gsap.set('.hero-row > *, .hero-top, .hero p.lede',{opacity:0,y:24});gsap.set('.hero-r',{clipPath:'inset(0 0 100% 0)'});
+  gsap.set(chs,{yPercent:115,rotate:8});gsap.set('.hero-row > *, .hero-top, .hero p.lede, .hero-reels',{opacity:0,y:24});gsap.set('.hero-r',{clipPath:'inset(0 0 100% 0)'});
   const cnt={v:0},inN=document.getElementById('inN');
   const tl=gsap.timeline({onComplete:()=>{intro.remove();document.documentElement.classList.remove('intro-on');ScrollTrigger.refresh()}});
   tl.to('#intro .tile',{clipPath:'inset(0% 0 0% 0)',duration:.7,ease:'expo.out'})
@@ -616,7 +647,7 @@ fitHero();addEventListener('resize',fitHero);if(document.fonts)document.fonts.re
     .to('#intro .half.b',{yPercent:100,duration:.9,ease:'expo.inOut'},'<')
     .to('.hero-r',{clipPath:'inset(0 0 0% 0)',duration:1.2,ease:'expo.inOut'},'<.1')
     .to(chs,{yPercent:0,rotate:0,duration:1,ease:'expo.out',stagger:.035},'<.35')
-    .to('.hero-top, .hero p.lede, .hero-row > *',{opacity:1,y:0,duration:.8,ease:'power3.out',stagger:.07},'<.5');
+    .to('.hero-top, .hero p.lede, .hero-row > *, .hero-reels',{opacity:1,y:0,duration:.8,ease:'power3.out',stagger:.07},'<.5');
   tl.pause();window.__introTL=tl;   // the 7s safety net above jumps it to the end if animation frames are paused
   Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,2500))]).then(()=>{fitHero();tl.play()});
   gsap.to('#heroTitle',{yPercent:-10,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
