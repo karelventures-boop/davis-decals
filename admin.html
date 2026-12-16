@@ -54,7 +54,7 @@ a{color:inherit}
 .view{display:none;padding-bottom:100px}.view.on{display:block}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:34px 0 22px;flex-wrap:wrap}
 .head h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,7vw,92px);line-height:.88;text-transform:uppercase}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .kpi{border:1px solid var(--line);padding:18px;background:var(--panel)}
 .kpi b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(36px,4.2vw,58px);line-height:1;margin:10px 0 6px}
 .kpi .d{color:var(--mute);font-size:13px}
@@ -122,6 +122,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.form{grid-template-columns:1fr 1fr}.form .wide{grid-column:1/-1}}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 .light :focus-visible{outline-color:#000}
+.wchart{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;height:220px;align-items:end}
+.wc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.wc i{display:block;width:100%;background:linear-gradient(180deg,#e9eaec,#7d8086);min-height:2px}
+.wc.now i{background:linear-gradient(180deg,#fff,#c9cbd0);outline:1px dashed #fff;outline-offset:2px}
+.wc span{font-size:11px;white-space:nowrap}.wc small{font-size:10px}
+.olog li{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:center}
+@media(max-width:700px){.wchart{gap:4px}.wc span{font-size:9px;writing-mode:vertical-rl;transform:rotate(180deg)}.olog li{grid-template-columns:1fr auto}.olog li>span:first-child{grid-column:1/-1}}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%) translateY(20px);background:var(--w);color:#000;padding:10px 16px;font-family:var(--mono);font-size:12px;opacity:0;transition:.3s;z-index:90;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 </style>
@@ -156,8 +163,12 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <div class="head"><div><span class="mono mute" id="today"></span><h1>Overview</h1></div></div>
     <div class="kpis" id="kpis"></div>
     <div class="cols">
-      <div class="panel"><h2>Sales by day <small class="mono mute">last 30 days · completed</small></h2><div class="chart" id="chart"></div><div class="axis mono mute"><span id="ax0"></span><span>Today</span></div></div>
+      <div class="panel"><h2>Sales by day <small class="mono mute">last 30 days · booked</small></h2><div class="chart" id="chart"></div><div class="axis mono mute"><span id="ax0"></span><span>Today</span></div></div>
       <div class="panel"><h2>Up next <small class="mono mute">oldest open first</small></h2><ul class="list" id="next"></ul></div>
+    </div>
+    <div class="cols">
+      <div class="panel"><h2>Sales by week <small class="mono mute">last 8 weeks · booked</small></h2><div class="wchart" id="wchart"></div></div>
+      <div class="panel"><h2>Order log <small class="mono mute">latest activity</small></h2><ul class="list olog" id="olog"></ul></div>
     </div>
     <div class="cols" style="grid-template-columns:1fr 1fr">
       <div class="panel"><h2>What sells <small class="mono mute">by placement · this month</small></h2><div class="rows" id="byPlace"></div></div>
@@ -223,28 +234,43 @@ const dayKey=d=>{const x=new Date(d);return`${x.getFullYear()}-${x.getMonth()}-$
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Storage is full: remove old photos')}};
 
-function seed(){            // sample orders so the admin isn't empty on day one
-  let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
-  const names=['Cody R.','Jake M.','Marisol V.','Trey W.','Hunter B.','Luis G.','Bryce T.','Kayla S.','Dustin P.','Ramon C.','Colt H.','Ashley N.','Wes D.','Diego A.'];
-  const words=[['Jesus Saves','North Texas','cross'],['High Roller','','crown'],['Rollin 940','Denton TX','star'],['Chasin That Bag','',"none"],['Lone Star Lifted','Est. 2019','star'],['Boujee','','none'],['Blessed','Est. 2021','cross'],['Big Country','Wichita Falls','star'],['Exclusives','@shop','crown'],['Faith Over Fear','','cross'],['Kingz','North TX','crown'],['Palm Life','','palm']];
+function seed(){            // demo orders: about $4k a week, so Davis sees a working shop on day one
+  let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)],rint=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+  const names=['Cody R.','Jake M.','Marisol V.','Trey W.','Hunter B.','Luis G.','Bryce T.','Kayla S.','Dustin P.','Ramon C.','Colt H.','Ashley N.','Wes D.','Diego A.','Brady K.','Jaylen F.','Tanner S.','Alexis M.'];
+  const words=[['Jesus Saves','North Texas','cross'],['High Roller','','crown'],['Rollin 940','Denton TX','star'],['Chasin That Bag','','none'],['Lone Star Lifted','Est. 2019','star'],['Boujee','','none'],['Blessed','Est. 2021','cross'],['Big Country','Wichita Falls','star'],['Exclusives','@shop','crown'],['Faith Over Fear','','cross'],['Kingz','North TX','crown'],['Palm Life','','palm'],['NTX','','star'],['Built Not Bought','','none']];
+  const fleet=[['Lone Star Oilfield','Field Crew'],['Brazos Built','Custom Co.'],['Red River Roofing','Licensed & Insured'],['Trinity Haulers','NTX'],['Cross Timbers Fence','Est. 2016'],['Denton Diesel Works','24/7'],['940 Hotshot','Hauling']];
   const places=['rear','rear','rear','windshield','side','sticker'],styles=Object.keys(Decal.FONTS),fin=['chrome','chrome','white','gold','red','blue','pink','black'];
+  const FLOW=['new','proof','approved','cutting','ready','done'],SAY={new:'Order placed',proof:'Proof sent',approved:'Proof approved',cutting:'Cutting',ready:'Ready for pickup',done:'Completed',cancelled:'Cancelled'};
   const out=[];
-  for(let d=58;d>=0;d--){const n=(rnd()<.55?1:0)+(rnd()<.35?1:0)+(d<20&&rnd()<.4?1:0);
-    for(let i=0;i<n;i++){const w=pick(words),pl=pick(places),sz=pl==='windshield'?pick(['m','l']):pick(['s','m','m','l','xl']);
-      const unit={s:25,m:45,l:65,xl:95}[sz]+(['chrome','gold'].includes(w[0]&&'x')?0:0);const qty=rnd()<.12?Math.ceil(rnd()*5)+1:1;
-      const dt=new Date(TODAY);dt.setDate(dt.getDate()-d);dt.setHours(9+Math.floor(rnd()*11),Math.floor(rnd()*60));
-      const st=d>12?(rnd()<.06?'cancelled':'done'):d>6?pick(['done','done','ready','cutting']):pick(['new','new','proof','approved','cutting']);
-      const spec=rnd()<.82?{line1:w[0],line2:w[1],accent:pl==='windshield'?'none':w[2],style:pick(styles),finish:pick(fin),placement:pl,layout:pick(['stack','badge','flank','arch'])}:null;
-      out.push({id:'DD-'+String(10000+out.length*37).slice(-5),date:dt.toISOString(),status:st,name:pick(names),phone:'(940) 555-01'+String(Math.floor(rnd()*90)+10),
-        mode:spec?'gen':'up',placement:pl,size:sz,qty,install:rnd()<.4?'install':'pickup',unit,total:unit*qty+(rnd()<.4?20:0),spec,photo:null,notes:spec?'':'Wants this but in chrome with his town under it.',sample:true})}}
+  for(let d=62;d>=0;d--){
+    const day=new Date(TODAY);day.setDate(day.getDate()-d);const dow=day.getDay();
+    const target=(dow===0?190:dow===6?420:480)*(0.8+rnd()*0.4);let tot=0;
+    while(tot<target){
+      const isFleet=rnd()<.16,w=isFleet?pick(fleet):pick(words);
+      const pl=isFleet?'side':pick(places),sz=isFleet?'l':pl==='windshield'?pick(['m','l']):pick(['s','m','m','l','xl']);
+      const f=isFleet?pick(['white','gold','white']):pick(fin);
+      const unit=isFleet?rint(14,26)*10:({s:25,m:45,l:65,xl:95}[sz]+({chrome:15,gold:15,blue:10}[f]||0));
+      const qty=isFleet?rint(2,4):rnd()<.12?rint(2,6):1,inst=rnd()<(isFleet?.7:.4);
+      const total=unit*qty+(inst?(isFleet?60:20):0);
+      const dt=new Date(day);dt.setHours(8+Math.floor(rnd()*12),Math.floor(rnd()*60));if(+dt>Date.now()-5*60e3)dt.setTime(Date.now()-rint(5,240)*60e3);
+      const st=d>12?(rnd()<.05?'cancelled':'done'):d>6?pick(['done','done','ready','cutting']):pick(['new','new','proof','approved','cutting']);
+      const spec=isFleet||rnd()<.82?{line1:w[0],line2:w[1]||'',accent:isFleet?'star':pl==='windshield'?'none':w[2],style:isFleet?'block':pick(styles),finish:f,placement:pl,layout:isFleet?'stack':pick(['stack','badge','flank','arch'])}:null;
+      const steps=st==='cancelled'?['new','cancelled']:FLOW.slice(0,FLOW.indexOf(st)+1);let t=+dt;const ts=steps.map((k,i)=>{if(i)t+=rint(2,30)*3600e3;return t});const room=Date.now()-60e3-dt,span=ts[ts.length-1]-dt,sc=span>room&&span>0?Math.max(0,room)/span:1;
+      const log=steps.map((k,i)=>({t:new Date(+dt+(ts[i]-dt)*sc).toISOString(),s:k,say:SAY[k]}));
+      out.push({id:'DD-'+String(10000+out.length*37).slice(-5),date:dt.toISOString(),status:st,name:isFleet?w[0]:pick(names),phone:'(940) 555-01'+String(rint(10,99)),
+        mode:spec?'gen':'up',placement:pl,size:sz,qty,install:inst?'install':'pickup',unit,total,spec,photo:null,fleet:isFleet,log,
+        notes:isFleet?`Fleet set: ${qty} trucks, both doors.`:spec?'':'Wants this but in chrome with his town under it.',sample:true});
+      tot+=total;
+    }
+  }
   return out;
 }
-let SAMPLES=load(KEY+'-samples');if(!SAMPLES&&!load(KEY+'-samples-off')){SAMPLES=seed();store(KEY+'-samples',SAMPLES)}SAMPLES=SAMPLES||[];
+let SAMPLES=load(KEY+'-samples4');if(!SAMPLES&&!load(KEY+'-samples-off')){SAMPLES=seed();store(KEY+'-samples4',SAMPLES)}SAMPLES=SAMPLES||[];
 const real=()=>load(KEY+'-orders')||[];
 const all=()=>[...real(),...SAMPLES].sort((a,b)=>new Date(b.date)-new Date(a.date));
-function update(id,ch){const r=real();const i=r.findIndex(o=>o.id===id);if(i>=0){Object.assign(r[i],ch);store(KEY+'-orders',r)}else{const j=SAMPLES.findIndex(o=>o.id===id);if(j>=0){Object.assign(SAMPLES[j],ch);store(KEY+'-samples',SAMPLES)}}}
-function remove(id){store(KEY+'-orders',real().filter(o=>o.id!==id));SAMPLES=SAMPLES.filter(o=>o.id!==id);store(KEY+'-samples',SAMPLES)}
-clearS.onclick=()=>{SAMPLES=[];localStorage.removeItem(KEY+'-samples');store(KEY+'-samples-off',1);renderAll();toast('Samples removed')};
+function update(id,ch){const r=real();const i=r.findIndex(o=>o.id===id);if(i>=0){Object.assign(r[i],ch);store(KEY+'-orders',r)}else{const j=SAMPLES.findIndex(o=>o.id===id);if(j>=0){Object.assign(SAMPLES[j],ch);store(KEY+'-samples4',SAMPLES)}}}
+function remove(id){store(KEY+'-orders',real().filter(o=>o.id!==id));SAMPLES=SAMPLES.filter(o=>o.id!==id);store(KEY+'-samples4',SAMPLES)}
+clearS.onclick=()=>{SAMPLES=[];localStorage.removeItem(KEY+'-samples4');store(KEY+'-samples-off',1);renderAll();toast('Samples removed')};
 
 /* ---------- render ---------- */
 const thumb=o=>o.spec?Decal.svg(o.spec):o.photo?`<img src="${o.photo}" alt="">`:'<span class="mono mute">photo</span>';
@@ -252,17 +278,20 @@ function fitAll(root){if(document.fonts)document.fonts.ready.then(()=>root.query
 function inMonth(o,off){const d=new Date(o.date),m=new Date(TODAY.getFullYear(),TODAY.getMonth()+off,1);return d.getFullYear()===m.getFullYear()&&d.getMonth()===m.getMonth()}
 function renderOverview(){
   const A=all(),done=A.filter(o=>o.status==='done'),open=A.filter(o=>OPEN.includes(o.status));
-  const rev=done.filter(o=>inMonth(o,0)).reduce((s,o)=>s+o.total,0),prev=done.filter(o=>inMonth(o,-1)).reduce((s,o)=>s+o.total,0);
+  const booked=A.filter(o=>o.status!=='cancelled');const rev=booked.filter(o=>inMonth(o,0)).reduce((s,o)=>s+o.total,0),prev=booked.filter(o=>inMonth(o,-1)&&new Date(o.date).getDate()<=TODAY.getDate()).reduce((s,o)=>s+o.total,0);
+  const wk0=new Date(TODAY);wk0.setDate(wk0.getDate()-((wk0.getDay()+6)%7));const weeks=[...Array(8)].map((_,i)=>{const st=new Date(wk0);st.setDate(st.getDate()-7*(7-i));const en=new Date(st);en.setDate(en.getDate()+7);return{st,v:booked.filter(o=>{const d=new Date(o.date);return d>=st&&d<en}).reduce((s,o)=>s+o.total,0)}});
+  const lastWk=weeks[6].v,thisWk=weeks[7].v;
   const mo=A.filter(o=>inMonth(o,0)&&o.status!=='cancelled');const avg=mo.length?mo.reduce((s,o)=>s+o.total,0)/mo.length:0;
   const dlt=prev?Math.round((rev-prev)/prev*100):null;
   today.textContent=TODAY.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   kpis.innerHTML=`
-   <div class="kpi hi"><span class="mono mute">Sales this month</span><b>${$(rev)}</b><div class="d">${dlt===null?'Completed orders':`<span class="${dlt>=0?'up':'down'}">${dlt>=0?'▲':'▼'} ${Math.abs(dlt)}%</span> vs last month`}</div></div>
+   <div class="kpi hi"><span class="mono mute">Sales this month</span><b>${$(rev)}</b><div class="d">${dlt===null?'Completed orders':`<span class="${dlt>=0?'up':'down'}">${dlt>=0?'▲':'▼'} ${Math.abs(dlt)}%</span> vs same days last month`}</div></div>
    <div class="kpi"><span class="mono mute">Open orders</span><b>${open.length}</b><div class="d">${$(open.reduce((s,o)=>s+o.total,0))} coming in</div></div>
    <div class="kpi"><span class="mono mute">New requests</span><b>${A.filter(o=>o.status==='new').length}</b><div class="d">Need a proof</div></div>
+   <div class="kpi"><span class="mono mute">This week</span><b>${$(thisWk)}</b><div class="d">Last week ${$(lastWk)}</div></div>
    <div class="kpi"><span class="mono mute">Average order</span><b>${$(avg)}</b><div class="d">${mo.length} orders this month</div></div>`;
   const days=[...Array(30)].map((_,i)=>{const d=new Date(TODAY);d.setDate(d.getDate()-29+i);return d});
-  const by={};done.forEach(o=>{const k=dayKey(o.date);by[k]=(by[k]||0)+o.total});
+  const by={};booked.forEach(o=>{const k=dayKey(o.date);by[k]=(by[k]||0)+o.total});
   const mx=Math.max(1,...days.map(d=>by[dayKey(d)]||0));
   chart.innerHTML=days.map(d=>{const v=by[dayKey(d)]||0;return`<div class="c"><i style="height:${v/mx*100}%"></i><span class="tip">${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})} · ${$(v)}</span></div>`}).join('');
   ax0.textContent=days[0].toLocaleDateString('en-US',{month:'short',day:'numeric'});
@@ -271,6 +300,10 @@ function renderOverview(){
   const bars=(el,map)=>{const e=Object.entries(map).sort((a,b)=>b[1]-a[1]);const m=Math.max(1,...e.map(x=>x[1]));el.innerHTML=e.length?e.map(([k,v])=>`<div class="r"><span>${esc(k)}</span><span class="t"><i style="width:${v/m*100}%"></i></span><span class="mono">${typeof v==='number'&&v>50?$(v):v}</span></div>`).join(''):'<span class="mute">No orders yet this month.</span>'};
   const bp={};mo.forEach(o=>{const k=Decal.PLACEMENTS[o.placement].label;bp[k]=(bp[k]||0)+o.total});bars(byPlace,bp);
   const bf={};A.filter(o=>o.spec&&o.status!=='cancelled').forEach(o=>{const k=Decal.FINISHES[o.spec.finish].label;bf[k]=(bf[k]||0)+1});bars(byFinish,bf);
+  const wm=Math.max(1,...weeks.map(w=>w.v));
+  wchart.innerHTML=weeks.map((w,i)=>`<div class="wc${i===7?' now':''}"><span class="mono">${$(w.v)}</span><i style="height:${w.v/wm*100}%"></i><small class="mono mute">${i===7?'This wk':w.st.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></div>`).join('');
+  const ev=[];A.forEach(o=>(o.log||[{t:o.date,s:o.status,say:'Order placed'}]).forEach(e=>ev.push({...e,o})));ev.sort((a,b)=>new Date(b.t)-new Date(a.t));
+  olog.innerHTML=ev.slice(0,14).map(e=>`<li data-id="${e.o.id}"><span class="mono mute">${new Date(e.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})} ${new Date(e.t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span><span><b>${esc(e.say)}</b> · ${esc(e.o.name)} <small class="mute">${e.o.id} · ${$(e.o.total)}</small></span><span class="st ${e.s}">${SL[e.s]||e.s}</span></li>`).join('');
   fitAll(next);
 }
 let FILTER='open';
