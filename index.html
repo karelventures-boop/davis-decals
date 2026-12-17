@@ -102,6 +102,20 @@ header{position:fixed;inset:0 0 auto;z-index:50;background:rgba(6,6,6,.86);backd
 .hr.more{display:grid;place-items:center;text-align:center;font-size:10px;letter-spacing:.12em;color:var(--soft);background:#0c0c0d}
 section[id]{scroll-margin-top:72px}
 @media(min-width:901px){.hero-reels{position:absolute;left:calc(100% + 16px);bottom:18px;margin:0;z-index:3;background:rgba(0,0,0,.55);padding:10px;border:1px solid #2a2b2e;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}}
+/* truck banner */
+.rig{background:#000;border-bottom:1px solid var(--line);overflow:hidden;position:relative}
+.rig svg{display:block;width:100%;height:clamp(210px,28vw,440px)}
+.rig .rg-t{font-family:var(--display);fill:#000;letter-spacing:.02em}
+.rig .rg-m{font-family:var(--mono);fill:#fff;font-weight:600;letter-spacing:.06em}
+.rg-spin{transform-box:fill-box;transform-origin:center;animation:rgSpin .42s linear infinite}
+@keyframes rgSpin{to{transform:rotate(360deg)}}
+.rg-ring,.rg-under{animation:rgPulse 2.4s ease-in-out infinite}
+@keyframes rgPulse{50%{opacity:.62}}
+.rg-st{animation:rgStreak var(--d) linear infinite;animation-delay:var(--o)}
+@keyframes rgStreak{from{transform:translateX(1500px)}to{transform:translateX(-900px)}}
+.rg-lane{animation:rgLane .5s linear infinite}
+@keyframes rgLane{to{stroke-dashoffset:150}}
+.rig svg.still *{animation:none!important}
 /* marquee */
 .marquee{overflow:hidden;contain:paint;width:100%;max-width:100vw;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#eeeff1,#a9abb0);color:#000}
 .track{display:flex;width:max-content;animation:mq 30s linear infinite}
@@ -339,11 +353,101 @@ html.intro-on body{overflow:hidden}
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true">
-    <div class="track">
-      <span>Rep where you're from<i>✦</i>Rear window banners<i>✦</i>Chrome<i>✦</i>Gold<i>✦</i>Glitter<i>✦</i>Custom script<i>✦</i>North Texas<i>✦</i></span>
-      <span>Rep where you're from<i>✦</i>Rear window banners<i>✦</i>Chrome<i>✦</i>Gold<i>✦</i>Glitter<i>✦</i>Custom script<i>✦</i>North Texas<i>✦</i></span>
-    </div>
+  <!-- RIG: animated F-250 + TSK flag (js/rig.js) -->
+  <div class="rig" id="rig" role="img" aria-label="White Ford F-250 King Ranch on chrome wheels with LED underglow, flying a TSK Decals flag that reads Rep your city">
+    <svg id="rigSvg" viewBox="0 0 1500 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs>
+        <linearGradient id="rgPaint" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#eef1f5"/><stop offset=".72" stop-color="#d3d9e1"/><stop offset="1" stop-color="#aeb7c2"/>
+        </linearGradient>
+        <linearGradient id="rgGlass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#1c2530"/><stop offset=".42" stop-color="#05080c"/><stop offset=".5" stop-color="#3a4b5c"/><stop offset=".56" stop-color="#06090d"/><stop offset="1" stop-color="#0d141b"/>
+        </linearGradient>
+        <linearGradient id="rgChrome" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#9aa3ad"/><stop offset=".5" stop-color="#f4f7fa"/><stop offset=".7" stop-color="#6d7580"/><stop offset="1" stop-color="#e6ebf0"/>
+        </linearGradient>
+        <radialGradient id="rgDish" cx=".42" cy=".38" r=".7">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#cdd4dc"/><stop offset=".7" stop-color="#7c8692"/><stop offset="1" stop-color="#eef2f6"/>
+        </radialGradient>
+        <radialGradient id="rgPool" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stop-color="#e6f8ff" stop-opacity=".95"/><stop offset=".45" stop-color="#9fe2ff" stop-opacity=".35"/><stop offset="1" stop-color="#9fe2ff" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="rgBeam" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#f2fbff" stop-opacity=".55"/><stop offset="1" stop-color="#f2fbff" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="rgRoad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#121317"/><stop offset="1" stop-color="#000"/>
+        </linearGradient>
+        <linearGradient id="rgStreak" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#bfeeff" stop-opacity="0"/><stop offset=".7" stop-color="#bfeeff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="rgFlagFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e7ec"/>
+        </linearGradient>
+        <linearGradient id="rgFade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <mask id="rgReflMask" maskUnits="userSpaceOnUse" x="-2000" y="340" width="5200" height="120"><rect x="-2000" y="350" width="5200" height="80" fill="url(#rgFade)"/></mask>
+        <filter id="rgGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+        <filter id="rgGlowBig" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="16"/></filter>
+        <filter id="rgSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>
+
+        <!-- flag artwork, in place: x 40..802, y 16..184 -->
+        <g id="rgFlagArt">
+          <rect x="40" y="16" width="762" height="168" fill="url(#rgFlagFill)"/>
+          <rect x="47" y="23" width="748" height="154" fill="none" stroke="#000" stroke-width="2.5"/>
+          <text x="294" y="134" text-anchor="middle" font-family="Anton, Impact, sans-serif" fill="#000" letter-spacing="1" data-w="470" data-max="118">REP YOUR CITY</text>
+          <line x1="546" y1="34" x2="546" y2="154" stroke="#000" stroke-width="2.5"/>
+          <!-- TSK logo after his decal: solid letters, white gap, black outline ring -->
+          <g transform="translate(632 40) scale(.5) skewX(-22)" stroke-linejoin="round">
+            <path d="M-90 14 L70 0 L66 30 L52 30 L46 100 L12 100 L18 30 L-30 30 Z M86 0 L162 0 L159 24 L118 24 L117 40 L156 40 L150 100 L70 100 L73 76 L114 76 L115 60 L80 60 Z M176 0 L210 0 L207 40 L282 -18 L234 50 L278 116 L236 100 L206 66 L204 100 L170 100 Z M-100 126 L170 106 L166 116 Z M-70 140 L110 122 L108 130 Z" fill="#000" stroke="#000" stroke-width="22"/>
+            <path d="M-90 14 L70 0 L66 30 L52 30 L46 100 L12 100 L18 30 L-30 30 Z M86 0 L162 0 L159 24 L118 24 L117 40 L156 40 L150 100 L70 100 L73 76 L114 76 L115 60 L80 60 Z M176 0 L210 0 L207 40 L282 -18 L234 50 L278 116 L236 100 L206 66 L204 100 L170 100 Z M-100 126 L170 106 L166 116 Z M-70 140 L110 122 L108 130 Z" fill="#fff" stroke="#fff" stroke-width="11"/>
+            <path d="M-90 14 L70 0 L66 30 L52 30 L46 100 L12 100 L18 30 L-30 30 Z M86 0 L162 0 L159 24 L118 24 L117 40 L156 40 L150 100 L70 100 L73 76 L114 76 L115 60 L80 60 Z M176 0 L210 0 L207 40 L282 -18 L234 50 L278 116 L236 100 L206 66 L204 100 L170 100 Z M-100 126 L170 106 L166 116 Z M-70 140 L110 122 L108 130 Z" fill="#000"/>
+            <path d="M-60 15 L40 9" stroke="#fff" stroke-width="2.4" stroke-dasharray="7 5"/>
+          </g>
+          <text x="672" y="152" text-anchor="middle" font-family="Anton, Impact, sans-serif" fill="#000" letter-spacing=".5" data-w="200" data-max="30">DECALS</text>
+          <rect x="47" y="160" width="748" height="17" fill="#000"/>
+          <text x="421" y="173" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="600" fill="#fff" data-w="720" data-max="12">TOP SELLERS + FAN FAVES · CUSTOM SCRIPT · CHROME BANNERS · GLITTER GOLD · FLEET DOORS</text>
+          <g fill="#9aa3ad"><circle cx="792" cy="30" r="3.5"/><circle cx="792" cy="170" r="3.5"/></g>
+        </g>
+
+        <!-- the truck: Higgsfield render (media/rig-truck.jpg), wheels spin as their own crops -->
+        <linearGradient id="rgFadeX" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".07" stop-color="#fff"/><stop offset=".94" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+        <linearGradient id="rgFadeY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".08" stop-color="#fff"/><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+        <mask id="rgMaskX" maskUnits="userSpaceOnUse" x="755" y="109" width="700" height="284"><rect x="755" y="109" width="700" height="284" fill="url(#rgFadeX)"/></mask>
+        <mask id="rgMaskY" maskUnits="userSpaceOnUse" x="755" y="109" width="700" height="284"><rect x="755" y="109" width="700" height="284" fill="url(#rgFadeY)"/></mask>
+        <clipPath id="rgClipR"><circle cx="906.7" cy="301.4" r="35.4"/></clipPath>
+        <clipPath id="rgClipF"><circle cx="1353.5" cy="302.9" r="34.2"/></clipPath>
+      </defs>
+
+      <!-- backdrop: black, light streaks, road -->
+      <g class="rg-streaks">
+        <rect class="rg-st" x="0" y="70" width="420" height="1.4" fill="url(#rgStreak)" style="--d:2.6s;--o:.0s"/>
+        <rect class="rg-st" x="0" y="118" width="260" height="1" fill="url(#rgStreak)" style="--d:1.9s;--o:-.8s"/>
+        <rect class="rg-st" x="0" y="206" width="520" height="1.6" fill="url(#rgStreak)" style="--d:2.2s;--o:-1.4s"/>
+        <rect class="rg-st" x="0" y="252" width="300" height="1" fill="url(#rgStreak)" style="--d:1.5s;--o:-.3s"/>
+        <rect class="rg-st" x="0" y="318" width="600" height="1.8" fill="url(#rgStreak)" style="--d:1.2s;--o:-.6s"/>
+        <rect class="rg-st" x="0" y="30" width="200" height="1" fill="url(#rgStreak)" style="--d:3.1s;--o:-2s"/>
+      </g>
+      <rect x="-3000" y="350" width="7200" height="300" fill="url(#rgRoad)"/>
+      <line x1="-3000" y1="350" x2="4200" y2="350" stroke="#26282e" stroke-width="1"/>
+      <line class="rg-lane" x1="-3000" y1="384" x2="4200" y2="384" stroke="#3b3e46" stroke-width="3" stroke-dasharray="70 80"/>
+
+      <g id="rgRig">
+        <path d="M1414 206 L2300 150 L2300 330 L1414 224 Z" fill="url(#rgBeam)" class="rg-head" opacity=".55"/>
+        <!-- flag pole in the bed (the bed wall hides its foot) -->
+        <rect x="798" y="12" width="4.5" height="190" fill="url(#rgChrome)"/>
+        <circle cx="800" cy="11" r="6.5" fill="url(#rgChrome)"/>
+        <!-- flag (strips built by js/rig.js) -->
+        <g id="rgFlag"><use href="#rgFlagArt"/></g>
+        <g mask="url(#rgMaskX)"><g mask="url(#rgMaskY)">
+          <image href="media/rig-truck.jpg" x="755" y="109" width="700" height="284" preserveAspectRatio="none"/>
+          <g clip-path="url(#rgClipR)"><image class="rg-spin" href="media/rig-wr.jpg" x="869.7" y="264.4" width="74" height="74"/></g>
+          <g clip-path="url(#rgClipF)"><image class="rg-spin" href="media/rig-wf.jpg" x="1317.75" y="267.15" width="71.5" height="71.5"/></g>
+        </g></g>
+        <ellipse cx="1105" cy="352" rx="330" ry="14" fill="url(#rgPool)" class="rg-under" opacity=".55"/>
+      </g>
+    </svg>
   </div>
 
   <!-- STYLES -->
@@ -505,6 +609,7 @@ html.intro-on body{overflow:hidden}
 <div class="lb" id="lb"><button class="x" id="lbX" aria-label="Close">×</button><video id="lbV" controls playsinline loop></video></div>
 
 <script src="js/decal.js"></script>
+<script src="js/rig.js" defer></script>
 <script>
 /* ---------- content (edit here) ---------- */
 const REELS=[
