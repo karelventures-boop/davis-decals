@@ -127,12 +127,15 @@ section[id]{scroll-margin-top:72px}
 .rg-stage>*{position:absolute}
 .rg-flag{left:0;top:0;width:54.667%;height:55%;overflow:visible}
 .rg-truck{left:50.333%;top:27.25%;width:46.667%;height:71%}
-.rg-body{position:absolute;inset:0;width:100%;height:100%;-webkit-mask:url(media/rig-truck-a.png) 0 0/100% 100%;mask:url(media/rig-truck-a.png) 0 0/100% 100%;will-change:transform;animation:rgBob .23s ease-in-out infinite alternate}
+.rg-body{position:absolute;inset:0;width:100%;height:100%;-webkit-mask:url(media/rig-truck-a.png) 0 0/100% 100%;mask:url(media/rig-truck-a.png) 0 0/100% 100%}
+.rg-bw{position:absolute;inset:0;will-change:transform;animation:rgBob .23s ease-in-out infinite alternate}
+.tsk-door{position:absolute;left:56.2%;top:32%;width:15.5%;height:auto;aspect-ratio:450/200;mix-blend-mode:multiply;opacity:.95}
+#intro .tsk-door{mix-blend-mode:normal;opacity:.9;filter:drop-shadow(0 0 3px rgba(155,77,255,.35))}
 @keyframes rgBob{from{transform:translateY(0)}to{transform:translateY(-.35%)}}
 .rg-wheel{position:absolute;border-radius:50%;overflow:hidden}
-.rg-wr{left:16.613%;top:55.285%;width:10.114%;height:24.93%}
-.rg-wf{left:80.615%;top:56.23%;width:9.771%;height:24.08%}
-.rg-wheel img{position:absolute;left:-2.25%;top:-2.25%;width:104.5%;height:104.5%;filter:blur(.5px);will-change:transform;animation:rgSpin .32s linear infinite}
+.rg-wr{left:13.934%;top:51.456%;width:13.921%;height:34.348%}
+.rg-wf{left:79.181%;top:51.566%;width:13.921%;height:34.348%}
+.rg-wheel img{position:absolute;left:0;top:0;width:100%;height:100%;filter:blur(.45px);will-change:transform;animation:rgSpin .32s linear infinite}
 @keyframes rgSpin{to{transform:rotate(360deg)}}
 .rg-glow{left:51%;top:80%;width:46%;height:13%;background:radial-gradient(50% 50% at 50% 50%,rgba(225,242,255,.55),rgba(160,205,255,.18) 45%,transparent 72%);animation:rgPulse 2.4s ease-in-out infinite}
 @keyframes rgPulse{50%{opacity:.75}}
@@ -305,13 +308,23 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 #intro .half{position:absolute;left:0;right:0;height:50.5%;background:#060606}
 #intro .half.t{top:0;border-bottom:1px solid #1a1a1c}#intro .half.b{bottom:0}
 #intro .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
-#intro .tile{width:min(44vw,220px);aspect-ratio:9/14;background:#000;overflow:hidden;clip-path:inset(50% 0 50% 0)}
-#intro .tile img{width:100%;height:100%;object-fit:cover}
+#intro .ld{position:relative;width:min(88vw,720px);aspect-ratio:700/330;opacity:0}
+#intro .ld-spot{position:absolute;inset:-20% -10% 0;background:radial-gradient(48% 42% at 50% 62%,rgba(190,215,255,.13),transparent 70%)}
+#intro .ld-road{position:absolute;left:-8%;right:-8%;top:72.6%;height:2px;background:#1d1f25;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+#intro .ld-road i{position:absolute;left:0;top:0;height:100%;width:calc(100% + 90px);background:repeating-linear-gradient(90deg,#6b707b 0 40px,transparent 0 90px);animation:ldLane .16s linear infinite}
+@keyframes ldLane{to{transform:translate3d(-90px,0,0)}}
+#intro .ld-fill{position:absolute;left:-8%;top:72.6%;height:2px;width:116%;background:linear-gradient(90deg,transparent,#fff 15%);transform-origin:left;transform:scaleX(0)}
+#intro .ld-car{position:absolute;left:0;right:0;top:0;bottom:0;will-change:transform}
+#intro .ld-glow{position:absolute;left:4%;right:4%;top:64%;height:16%;background:radial-gradient(50% 50% at 50% 50%,rgba(225,242,255,.5),rgba(160,205,255,.14) 45%,transparent 72%);animation:rgPulse 2.4s ease-in-out infinite}
+#intro .ld-truck{position:absolute;left:0;top:0;width:100%;aspect-ratio:700/284}
+#intro .ld-truck .rg-body{-webkit-mask:url(media/load-truck-a.png) 0 0/100% 100%;mask:url(media/load-truck-a.png) 0 0/100% 100%}
+#intro .ld-truck .rg-bw,#intro .ld-truck .rg-wheel img{animation-play-state:running}
 #intro .nm{display:flex;gap:.6em;overflow:hidden}
 #intro .nm span{display:inline-block}
 #intro .n{position:absolute;right:var(--pad);bottom:var(--pad);font-family:var(--display);font-size:clamp(64px,14vw,180px);line-height:.8}
 #intro .l{position:absolute;left:var(--pad);bottom:var(--pad)}
-#intro .bar{position:absolute;left:0;top:50%;height:1px;width:100%;background:var(--soft);transform-origin:left;transform:scaleX(0)}
+#intro .bar{display:none}
+#intro .n small{font-size:.4em;vertical-align:top;margin-left:.06em}
 html.intro-on body{overflow:hidden}
 #heroTitle .line{display:inline-block;overflow:hidden;padding:0 .03em .02em;vertical-align:top}
 #heroTitle .ch{display:inline-block;will-change:transform}
@@ -325,9 +338,10 @@ html.intro-on body{overflow:hidden}
 <body>
 <div id="intro" aria-hidden="true">
   <div class="half t"></div><div class="half b"></div><div class="bar"></div>
-  <div class="c"><div class="tile"><img src="media/hero-sunset.jpg" alt=""></div>
+  <div class="c"><div class="ld"><div class="ld-spot"></div><div class="ld-road"><i></i></div><div class="ld-fill"></div>
+    <div class="ld-car"><div class="ld-glow"></div><div class="ld-truck"><div class="rg-bw"><img class="rg-body" src="media/load-truck.jpg" alt="" fetchpriority="high"><svg class="tsk-door" viewBox="-150 -40 450 200" aria-hidden="true"><g transform="skewX(-22)" stroke-linejoin="round"><path d="M-90 14 L70 0 L66 30 L52 30 L46 100 L12 100 L18 30 L-30 30 Z M86 0 L162 0 L159 24 L118 24 L117 40 L156 40 L150 100 L70 100 L73 76 L114 76 L115 60 L80 60 Z M176 0 L210 0 L207 40 L282 -18 L234 50 L278 116 L236 100 L206 66 L204 100 L170 100 Z M-100 126 L170 106 L166 116 Z M-70 140 L110 122 L108 130 Z" fill="#2a0a4a" stroke="#2a0a4a" stroke-width="12"/><path d="M-90 14 L70 0 L66 30 L52 30 L46 100 L12 100 L18 30 L-30 30 Z M86 0 L162 0 L159 24 L118 24 L117 40 L156 40 L150 100 L70 100 L73 76 L114 76 L115 60 L80 60 Z M176 0 L210 0 L207 40 L282 -18 L234 50 L278 116 L236 100 L206 66 L204 100 L170 100 Z M-100 126 L170 106 L166 116 Z M-70 140 L110 122 L108 130 Z" fill="#9b4dff"/><path d="M-60 15 L40 9" stroke="#e9dcff" stroke-width="3" stroke-dasharray="7 5"/></g></svg></div><div class="rg-wheel rg-wr"><img src="media/rig-tr.jpg" alt=""></div><div class="rg-wheel rg-wf"><img src="media/rig-tf.jpg" alt=""></div></div></div></div>
   <div class="nm mono"><span>Davis</span><span>Decals</span><span>·</span><span>North</span><span>Texas</span></div></div>
-  <div class="l mono">Cut to order</div><div class="n" id="inN">0</div>
+  <div class="l mono">Cut to order</div><div class="n"><span id="inN">0</span><small>%</small></div>
 </div>
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro-on');else document.getElementById('intro').remove();setTimeout(()=>{const i=document.getElementById('intro');if(i){i.remove();document.documentElement.classList.remove('intro-on')}if(window.__introTL&&window.__introTL.progress()<1)window.__introTL.progress(1)},7000)</script>
 
@@ -417,9 +431,9 @@ html.intro-on body{overflow:hidden}
       <div class="rg-beam"></div>
       <div class="rg-glow"></div>
       <div class="rg-truck">
-        <img class="rg-body" src="media/rig-truck.jpg" alt="" width="1600" height="649" decoding="async">
-        <div class="rg-wheel rg-wr"><img src="media/rig-wr.jpg" alt="" decoding="async"></div>
-        <div class="rg-wheel rg-wf"><img src="media/rig-wf.jpg" alt="" decoding="async"></div>
+        <div class="rg-bw"><img class="rg-body" src="media/rig-truck.jpg" alt="" width="1600" height="649" decoding="async"><svg class="tsk-door" viewBox="-150 -40 450 200" aria-hidden="true"><g transform="skewX(-22)" stroke-linejoin="round"><path d="M-90 14 L70 0 L66 30 L52 30 L46 100 L12 100 L18 30 L-30 30 Z M86 0 L162 0 L159 24 L118 24 L117 40 L156 40 L150 100 L70 100 L73 76 L114 76 L115 60 L80 60 Z M176 0 L210 0 L207 40 L282 -18 L234 50 L278 116 L236 100 L206 66 L204 100 L170 100 Z M-100 126 L170 106 L166 116 Z M-70 140 L110 122 L108 130 Z" fill="#2a0a4a" stroke="#2a0a4a" stroke-width="12"/><path d="M-90 14 L70 0 L66 30 L52 30 L46 100 L12 100 L18 30 L-30 30 Z M86 0 L162 0 L159 24 L118 24 L117 40 L156 40 L150 100 L70 100 L73 76 L114 76 L115 60 L80 60 Z M176 0 L210 0 L207 40 L282 -18 L234 50 L278 116 L236 100 L206 66 L204 100 L170 100 Z M-100 126 L170 106 L166 116 Z M-70 140 L110 122 L108 130 Z" fill="#9b4dff"/><path d="M-60 15 L40 9" stroke="#e9dcff" stroke-width="3" stroke-dasharray="7 5"/></g></svg></div>
+        <div class="rg-wheel rg-wr"><img src="media/rig-tr.jpg" alt="" decoding="async"></div>
+        <div class="rg-wheel rg-wf"><img src="media/rig-tf.jpg" alt="" decoding="async"></div>
       </div>
     </div>
   </div>
@@ -713,22 +727,41 @@ fitHero();addEventListener('resize',fitHero);if(document.fonts)document.fonts.re
   const intro=document.getElementById('intro');
   const chs=document.querySelectorAll('#heroTitle .ch');
   gsap.set(chs,{yPercent:115,rotate:8});gsap.set('.hero-row > *, .hero-top, .hero p.lede, .hero-reels',{opacity:0,y:24});gsap.set('.hero-r',{clipPath:'inset(0 0 100% 0)'});
-  const cnt={v:0},inN=document.getElementById('inN');
-  const tl=gsap.timeline({onComplete:()=>{intro.remove();document.documentElement.classList.remove('intro-on');ScrollTrigger.refresh()}});
-  tl.to('#intro .tile',{clipPath:'inset(0% 0 0% 0)',duration:.7,ease:'expo.out'})
-    .from('#intro .nm span',{yPercent:110,duration:.6,ease:'expo.out',stagger:.06},'<.15')
-    .fromTo('#intro .tile img',{scale:1.25},{scale:1,duration:1.6,ease:'power2.out'},'<')
-    .to(cnt,{v:100,duration:1.5,ease:'power2.inOut',onUpdate:()=>inN.textContent=Math.round(cnt.v)},'<')
-    .to('#intro .bar',{scaleX:1,duration:1.5,ease:'power2.inOut'},'<')
-    .to('#intro .c, #intro .n, #intro .l',{opacity:0,scale:.96,duration:.35,ease:'power2.in'})
-    .to('#intro .bar',{opacity:0,duration:.2},'<.15')
+  // loading screen: the black truck drives while the real load percentage counts up
+  const inN=document.getElementById('inN'),fill=intro.querySelector('.ld-fill'),car=intro.querySelector('.ld-car');
+  const tl=gsap.timeline({paused:true,onComplete:()=>{intro.remove();document.documentElement.classList.remove('intro-on');ScrollTrigger.refresh()}});
+  tl.to(car,{xPercent:130,duration:.75,ease:'power3.in'})
+    .to(fill,{opacity:0,duration:.3},'<.2')
+    .to('#intro .c, #intro .n, #intro .l',{opacity:0,duration:.35,ease:'power2.in'},'<.2')
     .to('#intro .half.t',{yPercent:-100,duration:.9,ease:'expo.inOut'},'<')
     .to('#intro .half.b',{yPercent:100,duration:.9,ease:'expo.inOut'},'<')
     .to('.hero-r',{clipPath:'inset(0 0 0% 0)',duration:1.2,ease:'expo.inOut'},'<.1')
     .to(chs,{yPercent:0,rotate:0,duration:1,ease:'expo.out',stagger:.035},'<.35')
     .to('.hero-top, .hero p.lede, .hero-row > *, .hero-reels',{opacity:1,y:0,duration:.8,ease:'power3.out',stagger:.07},'<.5');
-  tl.pause();window.__introTL=tl;   // the 7s safety net above jumps it to the end if animation frames are paused
-  Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(r=>setTimeout(r,2500))]).then(()=>{fitHero();tl.play()});
+  window.__introTL=tl;   // the 7s safety net above jumps it to the end if animation frames are paused
+  gsap.to('#intro .ld',{opacity:1,duration:.5,ease:'power2.out'});
+  gsap.from('#intro .nm span',{yPercent:110,duration:.6,ease:'expo.out',stagger:.06,delay:.1});
+  gsap.fromTo(car,{xPercent:-120},{xPercent:-14,duration:.9,ease:'power3.out'});
+  // what counts as loaded: fonts, the hero video, every image that isn't lazy, and the page load event
+  const jobs=[];const add=p=>jobs.push(p.then(()=>{done++},()=>{done++}));let done=0;
+  add(document.fonts?document.fonts.ready:Promise.resolve());
+  add(new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r,{once:true})));
+  document.querySelectorAll('img:not([loading="lazy"])').forEach(im=>add(im.complete?Promise.resolve():new Promise(r=>{im.addEventListener('load',r,{once:true});im.addEventListener('error',r,{once:true})})));
+  const hv=document.querySelector('video[src*="hero-sunset"]');
+  if(hv)add(hv.readyState>=3?Promise.resolve():new Promise(r=>{hv.addEventListener('canplay',r,{once:true});hv.addEventListener('error',r,{once:true});setTimeout(r,2500)}));
+  const t0=performance.now();let shown=0,left=false,prev=t0;
+  (function tick(now){
+    const dt=Math.min(.25,(now-prev)/1000);prev=now;
+    const real=done/jobs.length*100;
+    const cap=Math.min(100,(now-t0)/14);          // never faster than ~1.4s, so the drive reads
+    const target=Math.min(real,cap);
+    shown+=(target-shown)*(1-Math.exp(-dt/.13));if(target-shown<.6)shown=target;
+    inN.textContent=Math.floor(shown);
+    fill.style.transform='scaleX('+(shown/100)+')';
+    gsap.set(car,{x:shown*.0012*car.offsetWidth});   // creeps forward as it loads
+    if(shown>=100&&!left){left=true;fitHero();setTimeout(()=>tl.play(),180);return}
+    if(!left)requestAnimationFrame(tick);
+  })(t0);
   gsap.to('#heroTitle',{yPercent:-10,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
   ScrollTrigger.batch('.reveal',{start:'top 88%',onEnter:b=>gsap.to(b,{opacity:1,y:0,duration:.9,ease:'power3.out',stagger:.08})});
 })();
